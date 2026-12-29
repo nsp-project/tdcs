@@ -1,0 +1,12 @@
+libname  = 'libdistmesh' 	
+libtitle='distmesh:';
+
+// macros. 
+
+add_lib('macros',compile=%t);
+
+// loader for src 
+exec('src/loader.sce');
+
+printf(libtitle+' loaded\n');
+

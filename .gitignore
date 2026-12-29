@@ -1,0 +1,17 @@
+Path.incl
+macros/*.bin
+src/.libs/
+src/Makelib
+src/Path.incl
+src/*.lo
+src/*.o
+src/*.a
+src/*.la
+src/*.lo
+src/*.so
+src/loader.sce
+src/*.dll
+src/*.dll.a
+src/*.def
+src/*.lib
+src/*.exp
