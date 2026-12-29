@@ -1,12 +1,11 @@
-libname  = 'libdistmesh' 	
-libtitle='distmesh:';
+libname  = 'libtdcs' 	
+libtitle='tdcs:';
 
 // macros. 
 
 add_lib('macros',compile=%t);
 
 // loader for src 
-exec('src/loader.sce');
 
 printf(libtitle+' loaded\n');
 

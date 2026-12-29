@@ -31,7 +31,7 @@ feed=zeros(ietatmax,n3);
 penal=10000;
 for i=1:n1
   for j=1:n2
-    cout(i+n1*(j-1),n3)=VB_f(i,j,n3);
+    VB(i+n1*(j-1),n3)=VB_f(i,j,n3);
   end
 end
 // backward computation of the Bellman function and of the
