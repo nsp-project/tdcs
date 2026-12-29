@@ -1,10 +1,19 @@
-function []=portrait(fch,odem,xdim,npts,farrow,pinit)
+function []=portrait(fch,varargin,iso=%t)
 // phase portrait
+// portrait(fch,odem,xdim,npts,farrow,pinit,iso=%t), only fch is required
+// iso=%f : do not use the same scale on both axes
 // Copyright Inria, Enpc
 xselect();
 //addtitle(fch);
-// minimal calling sequence
-if nargin<=1 then odem='default';end
+// number of positional arguments (nargin also counts iso=)
+np=1+length(varargin);
+if np>6 then error('portrait: too many arguments');return;end
+odem='default';
+if np>=2 then odem=varargin(1);end
+if np>=3 then xdim=varargin(2);end
+if np>=4 then npts=varargin(3);end
+if np>=5 then farrow=varargin(4);end
+if np>=6 then pinit=varargin(5);end
 if ~exists('p_xdim') then p_xdim=['-1';'-1';'1';'1'];end
 if ~exists('p_nxx') then p_nxx=['10';'10'];end
 if ~exists('p_npts') then p_npts=['100';'0.1'];end
@@ -14,7 +23,7 @@ if odem == 'discrete' then
   style_d=x_choose(['solid line';'points'],'drawing option');
   style_d=min(-style_d,1);
 end
-if nargin <= 2 then
+if np <= 2 then
   rep=x_mdialog('Graphic boundaries',['xmin';'ymin';'xmax';'ymax'],p_xdim);
   if ~isempty(rep) then p_xdim=rep;end
   xdim=evstr(p_xdim');
@@ -33,21 +42,18 @@ if res==1 then
   ny=(0:(ny-1))/(ny-1);
   nx=xdim(1)*(ones(size(nx))-nx)+xdim(3)*nx;
   ny=xdim(2)*(ones(size(ny))-ny)+xdim(4)*ny;
-  fchamp(fch,0,nx,ny,rect=xdim);
-  strf="000";
+  fchamp(fch,0,nx,ny,rect=xdim,iso=iso);
 else
-  strf="051";
+  plot2d(0,0,style=0,strf="051",rect=xdim,iso=iso);
 end
-
-plot2d(0,0,style=0,strf=strf,rect=xdim);
-if nargin<=3 then
+if np<=3 then
   rep=x_mdialog('Requested points and step ',['n points';'step'],p_npts);
   if ~isempty(rep) then p_npts=rep;end
   npts=evstr(p_npts');
 end
 ylast=(1/2)*[xdim(3)+xdim(1),xdim(4)+xdim(2)]';
-if nargin<=4 then farrow='f';end
-if nargin<=5 then
+if np<=4 then farrow='f';end
+if np<=5 then
   //Loop on Initial points
   go_on=%t;
   while go_on
@@ -141,9 +147,9 @@ for i=1:size(x0,'c')
     kf=min(k11,k22);
     if kf==1 then kf=n11;end
     if farrow=='t' then
-      plot2d4(y(1,1:kf)',y(2,1:kf)',style=style,strf="000",rect=xdim);
+      plot2d4(y(1,1:kf)',y(2,1:kf)',style=style,rect=xdim);
     else
-      plot2d(y(1,1:kf)',y(2,1:kf)',style=style,strf="000",rect=xdim);
+      plot2d(y(1,1:kf)',y(2,1:kf)',style=style,rect=xdim);
     end
     ylast=y(:,kf);
   end
