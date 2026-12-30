@@ -13,6 +13,6 @@ pinit = [0.1, -0.1,  1.8, -1.8;
          0  ,  0  ,  1.8, -1.8];
 
 xbasc();
-// seule question posée : tracer ou non le champ de vecteurs
-portrait(cycllim, 'default', xdim, npts, 'f', pinit);
+// tracé seul ; sans edit=%f, fenêtre interactive avec sa barre de boutons
+portrait(cycllim,xdim=xdim,npts=npts,pinit=pinit,edit=%f);
 xtitle("System with limit cycle, qeps="+string(qeps));
