@@ -1,8 +1,10 @@
-function []=portrait_gtk(fch,varargin,iso=%t,ngrid=[10,10],field=%t,colored=%f)
+function []=portrait_gtk(fch,odem='default',xdim=[-1,-1,1,1],npts=[100,0.1],farrow='f',...
+                         pinit=[],iso=%t,ngrid=[10,10],field=%t,colored=%f,edit=%t)
 // phase portrait in a graphic window with a toolbar
-// portrait_gtk(fch,odem,xdim,npts,farrow,pinit,iso=%t,ngrid=[10,10],field=%t,
-//              colored=%f)
-// only fch is required, the positional arguments are those of portrait:
+// portrait_gtk(fch,odem=,xdim=,npts=,farrow=,pinit=,iso=,ngrid=,field=,
+//              colored=,edit=)
+// without argument a demo is run (system with a limit cycle)
+// else only fch is required, all the other arguments are named:
 //   odem  : 'default', 'discrete' or an ode solver name
 //   xdim  : frame [xmin,ymin,xmax,ymax]
 //   npts  : [number of points, time step]
@@ -11,10 +13,25 @@ function []=portrait_gtk(fch,varargin,iso=%t,ngrid=[10,10],field=%t,colored=%f)
 // ngrid: size of the vector field grid, field=%f : no vector field
 // iso=%f : do not use the same scale on both axes
 // colored=%t : the arrows of the vector field are colored (fchamp, champ1)
-//
-// A click in the drawing starts a trajectory at the clicked point. The
-// function returns when the window is closed.
+// edit=%t : interactive window with a toolbar. A click in the drawing
+//   starts a trajectory at the clicked point. The function returns when the
+//   window is closed.
+// edit=%f : the portrait is drawn in the current window, as portrait does,
+//   and the function returns at once
 // Copyright Inria, Enpc
+
+  if nargin <= 0 then
+    // demo mode: the code is printed and executed
+    s_mat=['function xdot=demo_cycllim(t,x)';
+           '  qeps=0.1;';
+           '  xdot=[0,-1;1,0]*x + qeps*(1-x''*x)*x;';
+           'endfunction';
+           'portrait_gtk(demo_cycllim,xdim=[-2,-2,2,2],npts=[600,0.1],...';
+           '             pinit=[0.1,-0.1,1.8,-1.8; 0,0,1.8,-1.8]);'];
+    printf('%s\n',catenate(s_mat,sep='\n'));
+    execstr(s_mat);
+    return;
+  end
 
   // the state of the window is kept in the data of its widget: nested
   // functions can not modify the variables of their parent
@@ -72,9 +89,8 @@ function []=portrait_gtk(fch,varargin,iso=%t,ngrid=[10,10],field=%t,colored=%f)
     end
   endfunction
 
-  function pg_redraw(win,st)
-    xset('window',win);
-    xbasc(win);
+  // vector field (or empty frame) and trajectories
+  function pg_plot(st)
     xdim=st.xdim;
     if st.field then
       nx=linspace(xdim(1),xdim(3),st.ngrid(1));
@@ -96,6 +112,12 @@ function []=portrait_gtk(fch,varargin,iso=%t,ngrid=[10,10],field=%t,colored=%f)
     for i=1:length(st.trajs)
       pg_draw(st,st.trajs(i).y);
     end
+  endfunction
+
+  function pg_redraw(win,st)
+    xset('window',win);
+    xbasc(win);
+    pg_plot(st);
   endfunction
 
   // new trajectory from x0 (column vector)
@@ -287,20 +309,23 @@ function []=portrait_gtk(fch,varargin,iso=%t,ngrid=[10,10],field=%t,colored=%f)
     gtk_main_quit();
   endfunction
 
-  // number of positional arguments (nargin also counts the named ones)
-  np=1+length(varargin);
-  if np > 6 then error('portrait_gtk: too many arguments');return;end
-  odem='default';xdim=[-1,-1,1,1];npts=[100,0.1];farrow='f';pinit=[];
-  if np >= 2 then odem=varargin(1);end
-  if np >= 3 then xdim=varargin(2);end
-  if np >= 4 then npts=varargin(3);end
-  if np >= 5 then farrow=varargin(4);end
-  if np >= 6 then pinit=varargin(5);end
-
   st=hash_create(fch=fch,odem=odem,xdim=matrix(xdim,1,-1),...
                  npts=matrix(npts,1,-1),farrow=farrow,iso=iso,...
                  ngrid=max(matrix(ngrid,1,-1),2),field=field,colored=colored,
                  trajs=list());
+
+  if ~edit then
+    xselect();
+    pg_plot(st);
+    for i=1:size(pinit,'c')
+      if pg_exit(pinit(:,i),st.xdim) <> 0 then
+        printf('Points outside the frame removed\n');
+      else
+        st=pg_new(st,pinit(:,i));
+      end
+    end
+    return;
+  end
 
   xinit(name='Phase portrait',cairo=%t,opengl=%f);
   win=xget('window');
